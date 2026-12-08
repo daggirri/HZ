@@ -1,13 +1,20 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+def create_zero_state(n_qubits):
+        state = ket_0
+        for _ in range(n_qubits - 1):
+            state = np.kron(state, ket_0)
+
+        return state    
+
 ket_0 = np.array([[1], [0]], dtype = complex)
 ket_1 = np.array([[0], [1]], dtype = complex)
 
 H = 1/np.sqrt(2) * np.array([[1, 1], [1, -1]], dtype = complex)
 I = np.array([[1, 0], [0, 1]], dtype = complex)
 
-tens = np.kron(ket_0, ket_0)
+tens = create_zero_state(2)
 BH = np.kron(H, I)
 CNOT = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]], dtype = complex)
 
