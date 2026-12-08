@@ -1,0 +1,14 @@
+# Python cache i skompilowane pliki
+__pycache__/
+*.py[cod]
+
+# Środowiska wirtualne
+.venv/
+venv/
+env/
+
+# Cache z testów (pytest)
+.pytest_cache/
+
+# Ustawienia edytora (opcjonalnie)
+.vscode/
