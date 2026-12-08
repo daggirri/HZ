@@ -15,9 +15,10 @@ Bell = CNOT@BH@tens
 
 probs = (np.abs(Bell) ** 2).flatten()
 
-samples = np.random.choice(['00', '01', '10', '11'], size = 1000, p = probs)
+if __name__ == "__main__":
+    samples = np.random.choice(['00', '01', '10', '11'], size = 1000, p = probs)
 
-labels, count = np.unique(samples, return_counts=True)
+    labels, count = np.unique(samples, return_counts=True)
 
-plt.bar(labels, count)
-plt.show()
+    plt.bar(labels, count)
+    plt.show()
