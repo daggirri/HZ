@@ -54,8 +54,6 @@ def build_cnot(control, target, n_qubits):
     if control == target:
         raise ValueError("control and target must be different")
 
-
-    
     term_0 = np.array([[1]], dtype=complex)
     term_1 = np.array([[1]], dtype=complex)
 
@@ -74,6 +72,19 @@ def build_cnot(control, target, n_qubits):
 
     return operator
 
+def create_ghz_state(n_qubits):
+    if not isinstance(n_qubits, (int, np.integer)) or n_qubits < 2:
+        raise ValueError("qubit number must be at least 2")
+
+    register = create_zero_state(n_qubits)
+    h_0 = apply_single_qubit_gate(H, 0, n_qubits)
+    register = h_0 @ register
+
+    for i in range(1, n_qubits):
+        cnot = build_cnot(0, i, n_qubits)
+        register = cnot @ register
+
+    return register
 
 
 tens = create_zero_state(2)
