@@ -86,6 +86,36 @@ def create_ghz_state(n_qubits):
 
     return register
 
+def measure_state(state, shots=1000, seed=None):
+    if not isinstance(shots, (int, np.integer)) or shots < 1 or isinstance(shots, bool):
+        raise ValueError("shots number must be positive integer")
+
+    if not isinstance(state, np.ndarray):
+        raise ValueError("state must be a vector")
+
+    if state.ndim != 2 or state.shape[1] != 1:
+        raise ValueError("state must be a column vector N x 1")
+
+    dim = state.shape[0]
+    if dim < 2 or (dim & (dim - 1)) != 0:
+        raise ValueError("state length must be at least 2 and be power of 2")
+
+    probs = (np.abs(state) ** 2).flatten()
+    total_prob = np.sum(probs)
+    if not np.isclose(total_prob, 1.0):
+        raise ValueError("state's probabilities sum must be equal 1")
+
+    probs = probs / total_prob
+
+    n_qubits = int(np.log2(dim))
+    labels = [f"{i:0{n_qubits}b}" for i in range(dim)]
+
+    rng = np.random.default_rng(seed)
+    sample = rng.choice(labels, size=shots, p=probs)
+    unique_labels, counts = np.unique(sample, return_counts=True)
+    result = {str(label): int(count) for label, count in zip(unique_labels, counts)}
+
+    return result
 
 tens = create_zero_state(2)
 BH = np.kron(H, I)
@@ -93,12 +123,9 @@ CNOT = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]], dtype 
 
 Bell = CNOT@BH@tens
 
-probs = (np.abs(Bell) ** 2).flatten()
-
 if __name__ == "__main__":
-    samples = np.random.choice(['00', '01', '10', '11'], size = 1000, p = probs)
+    state = create_ghz_state(3)
+    counts = measure_state(state, shots=1000)
 
-    labels, count = np.unique(samples, return_counts=True)
-
-    plt.bar(labels, count)
+    plt.bar(list(counts.keys()), list(counts.values()))
     plt.show()
